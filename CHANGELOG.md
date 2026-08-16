@@ -42,4 +42,4 @@
 - 路径白名单内的符号链接仍可指向范围外文件（创建链接需本机写权限，详见 README 安全说明）
 - 变更文件面板依赖原生 deliverables 投影，历史窗口未装载的早期 turn 不计入
 
-[0.1.0]: https://github.com/EXAMPLE/dsh-workbench/releases/tag/v0.1.0
+[0.1.0]: https://github.com/ai-thinkshare/dsh-workbench/releases/tag/v0.1.0

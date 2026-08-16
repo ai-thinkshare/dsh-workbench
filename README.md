@@ -57,7 +57,7 @@ DeepSeek Harness（DSH）侧栏工作台插件：把原生侧栏升级为一个�
 
 ```bash
 # 1. 安装到 web profile（GitHub 直装）
-dsh plugin --profile web add github:YOUR_USERNAME/dsh-workbench
+dsh plugin --profile web add github:ai-thinkshare/dsh-workbench
 
 # 本地开发安装（link 到源码目录）
 dsh plugin --profile web add link:/absolute/path/to/dsh-workbench
@@ -67,7 +67,7 @@ dsh plugin --profile web add link:/absolute/path/to/dsh-workbench
 # 2. 在 ~/.dsh/profiles/web/cordis.patch.yml 顶部数组中加入 insert 条目
 - insert:
     - id: dsh-workbench
-      name: '@myagent/dsh-workbench'
+      name: '@ai-thinkshare/dsh-workbench'
 ```
 
 ```bash
