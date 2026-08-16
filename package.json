@@ -1,0 +1,28 @@
+{
+  "name": "@myagent/dsh-workbench",
+  "version": "0.1.0",
+  "description": "DSH Cordis plugin — sidebar workspace browser (sessions/files) + multi-tab file preview + composer file-reference chips",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime"
+      ]
+    }
+  },
+  "cordis": {
+    "name": "dsh-workbench",
+    "description": "Workspace browser sidebar + file preview + composer chips for the DeepSeek Harness"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "license": "MIT"
+}

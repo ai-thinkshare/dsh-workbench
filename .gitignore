@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Playwright CLI session artifacts (snapshots, videos, traces)
+.playwright-cli/
+
+# Debug screenshots dropped at the repo root during development.
+# Curated screenshots for docs live under docs/ and are NOT ignored.
+/*.png
+
+# macOS
+.DS_Store
+
+# Logs & editor
+*.log
+.vscode/
+.idea/
+
+# Private development notes (kept local on purpose, never published)
+docs/NOTES.zh.md
