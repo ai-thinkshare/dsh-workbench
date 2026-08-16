@@ -110,7 +110,7 @@ dsh web
 
 ## 工作原理（一句话版）
 
-- **Host 半**（`index.js`）：注册 `POST /workbench/rpc` 同源路由，提供 6 个 `wb/*` 处理器（工作区/会话/目录/文件/图片）
+- **Host 半**（`index.js`）：注册 `POST /workbench/rpc` 同源路由，提供 6 个 `wb/*` 处理器（工作区/会话/目录/文件/图片）；所有涉及路径的方法经白名单守卫（见上文安全模型）
 - **Client 半**（`lib/client.js`）：`__ModuleLoader__` 格式，注册 `sidebar.workspaces` / `conversation.input.dock` / `shell.overlay` 三个槽位 + `@` 引用源；变更文件与输入历史直接消费客户端会话投影，不走 RPC
 
 ## 开发
@@ -118,10 +118,18 @@ dsh web
 ```bash
 # 改 lib/client.js（UI） → 浏览器刷新页面即可
 # 改 index.js（Host 路由） → 重启 dsh web
-# Host 冒烟测试：
+# 路径守卫测试（纯函数 + mock 路由集成）：
+npm test
+
+# Host 冒烟测试（正向：任一已注册工作区的路径应返回目录内容）：
 curl -s -X POST http://127.0.0.1:3080/workbench/rpc \
   -H 'content-type: application/json' \
-  -d '{"method":"wb/list-dir","args":{"path":"/absolute/path/to/some/dir"}}'
+  -d '{"method":"wb/list-dir","args":{"path":"/path/to/a/registered/workspace"}}'
+
+# Host 冒烟测试（反向：白名单外路径应返回 {"error":"…已拒绝：…"}）：
+curl -s -X POST http://127.0.0.1:3080/workbench/rpc \
+  -H 'content-type: application/json' \
+  -d '{"method":"wb/read-file","args":{"path":"/etc/passwd"}}'
 ```
 
 坑位备忘：
