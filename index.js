@@ -43,7 +43,92 @@ function bytesToB64(bytes) {
   return out;
 }
 
+// ---------------------------------------------------------------------------
+// Path whitelist (security hardening)
+//
+// The browser half is same-origin with the DSH web app, so any JavaScript that
+// manages to run in that origin could POST to /workbench/rpc and read
+// arbitrary files through the path-taking methods. The guard restricts
+// wb/list-dir / wb/read-file / wb/file-url / wb/read-asset to:
+//   1. registered workspace roots (workspaceRegistry.list())
+//   2. any session's working directory (session header cwd)
+// Roots are re-fetched with a short TTL so workspace add/remove takes effect
+// almost immediately. Paths are lexically normalized (folding . and ..)
+// before the prefix comparison, which blocks trivial traversal. A symlink
+// inside an allowed root can still point outside — creating one already
+// requires local write access (same trust level); see README. Setting
+// DSH_WORKBENCH_UNRESTRICTED=1 in the dsh environment restores unrestricted
+// reads (e.g. to preview deliverables that live outside every root).
+// ---------------------------------------------------------------------------
+
+/** Lexically normalize a path: fold `.` and `..`, collapse slashes, drop trailing slash. */
+export function normPathLexical(p) {
+  const raw = String(p == null ? '' : p);
+  const absolute = raw.charCodeAt(0) === 47; // '/'
+  const out = [];
+  for (const seg of raw.split('/')) {
+    if (seg === '' || seg === '.') continue;
+    if (seg === '..') {
+      if (out.length && out[out.length - 1] !== '..') { out.pop(); continue; }
+      if (absolute) continue; // /.. stays /
+      out.push('..');
+      continue;
+    }
+    out.push(seg);
+  }
+  let joined = out.join('/');
+  if (absolute) joined = '/' + joined;
+  return joined === '' ? (absolute ? '/' : '.') : joined;
+}
+
+/** True when `path` (after normalization) equals or lies under one of `roots`. */
+export function pathUnderRoots(path, roots) {
+  const p = normPathLexical(path);
+  for (const root of roots) {
+    const r = normPathLexical(root);
+    if (r === '/') return true;
+    if (p === r || p.slice(0, r.length + 1) === r + '/') return true;
+  }
+  return false;
+}
+
 export function apply(ctx) {
+  // Path whitelist state: allowed roots = workspace paths + session cwds,
+  // refreshed lazily with a short TTL (see the block comment above).
+  const unrestricted = Boolean(process && process.env && process.env.DSH_WORKBENCH_UNRESTRICTED === '1');
+  let rootsCache = { at: 0, roots: [] };
+  const ROOTS_TTL = 3000;
+  async function allowedRoots() {
+    const now = Date.now();
+    if (now - rootsCache.at < ROOTS_TTL) return rootsCache.roots;
+    const roots = new Set();
+    try {
+      const registry = ctx.get('workspaceRegistry');
+      for (const w of (registry && registry.list && registry.list()) || []) {
+        if (w && w.path) roots.add(normPathLexical(String(w.path)));
+      }
+    } catch (e) { /* registry is optional */ }
+    try {
+      const persistence = ctx.get('sessionPersistence');
+      const headers = (persistence && persistence.list && await persistence.list()) || [];
+      for (const hd of headers) {
+        if (hd && typeof hd.cwd === 'string' && hd.cwd) roots.add(normPathLexical(hd.cwd));
+      }
+    } catch (e) { /* persistence is optional */ }
+    rootsCache = { at: now, roots: Array.from(roots) };
+    return rootsCache.roots;
+  }
+  async function guardPath(path) {
+    if (unrestricted) return null;
+    const roots = await allowedRoots();
+    if (!roots.length) return '\u8def\u5f84\u8bbf\u95ee\u88ab\u62d2\u7edd\uff1a\u5c1a\u672a\u6ce8\u518c\u4efb\u4f55\u5de5\u4f5c\u533a\u6216\u4f1a\u8bdd\u76ee\u5f55';
+    if (!pathUnderRoots(path, roots)) {
+      return '\u8def\u5f84\u4e0d\u5728\u4efb\u4f55\u5df2\u6ce8\u518c\u5de5\u4f5c\u533a\u6216\u4f1a\u8bdd\u76ee\u5f55\u5185\uff0c\u5df2\u62d2\u7edd\uff1a' + String(path)
+        + '\uff08\u5982\u786e\u9700\u8bfb\u53d6\u767d\u540d\u5355\u5916\u8def\u5f84\uff0c\u53ef\u5728 dsh \u73af\u5883\u8bbe\u7f6e DSH_WORKBENCH_UNRESTRICTED=1\uff09';
+    }
+    return null;
+  }
+
   const handlers = {
     'wb/list-workspaces': async () => {
       const registry = ctx.get('workspaceRegistry');
@@ -89,6 +174,8 @@ export function apply(ctx) {
     'wb/list-dir': async (args) => {
       const path = String((args && args.path) || '');
       if (!path) return { error: 'missing path' };
+      const denied = await guardPath(path);
+      if (denied) return { error: denied };
       const target = await ctx.fs.resolve(path);
       const entries = (await ctx.fs.listDir(target)) || [];
       const out = [];
@@ -106,6 +193,8 @@ export function apply(ctx) {
     'wb/read-file': async (args) => {
       const path = String((args && args.path) || '');
       if (!path) return { error: 'missing path' };
+      const denied = await guardPath(path);
+      if (denied) return { error: denied };
       const target = await ctx.fs.resolve(path);
       let content;
       try { content = await ctx.fs.readText(target); } catch (e) { return { error: '读取失败：' + String((e && e.message) || e) }; }
@@ -118,6 +207,8 @@ export function apply(ctx) {
 
     'wb/file-url': async (args) => {
       const path = String((args && args.path) || '');
+      const denied = await guardPath(path);
+      if (denied) return { url: null };
       try {
         const target = await ctx.fs.resolve(path);
         const url = ctx.fs.fileUrl(target);
@@ -128,6 +219,8 @@ export function apply(ctx) {
     'wb/read-asset': async (args) => {
       const path = String((args && args.path) || '');
       if (!path) return { error: 'missing path' };
+      const denied = await guardPath(path);
+      if (denied) return { error: denied };
       try {
         const target = await ctx.fs.resolve(path);
         const bytes = await ctx.fs.readBytes(target, undefined, 8 * 1024 * 1024);

@@ -28,13 +28,18 @@
   回放），IME 组态 / 非空草稿 / 含 chip 草稿三重安全边界
 - **Host RPC 路由** `POST /workbench/rpc`：列表工作区/会话、目录、读文件、
   图片内联（512KB 文本上限、8MB 资产上限）
+- **RPC 路径白名单（安全加固）**：`wb/list-dir` / `wb/read-file` /
+  `wb/file-url` / `wb/read-asset` 仅允许读取已注册工作区与任一会话 cwd
+  下的路径；词法归一化防目录穿越；根列表 3s TTL 动态刷新；
+  `DSH_WORKBENCH_UNRESTRICTED=1` 可恢复不受限读取；纯函数带单元测试
+  （`npm test`）
 - **临时禁用开关**：URL `?workbench=off` 一次性对比 / localStorage
   `workbench-disabled=1` 持续禁用，无需重启
 
 ### 已知限制
 
 - 置顶状态存于浏览器 localStorage（会话 API 暂无元数据接口），换浏览器不同步
-- `wb/read-file` 等 RPC 无路径白名单——信任模型同本机 DSH 用户，详见 README 安全说明
+- 路径白名单内的符号链接仍可指向范围外文件（创建链接需本机写权限，详见 README 安全说明）
 - 变更文件面板依赖原生 deliverables 投影，历史窗口未装载的早期 turn 不计入
 
 [0.1.0]: https://github.com/EXAMPLE/dsh-workbench/releases/tag/v0.1.0

@@ -4,6 +4,9 @@
   "description": "DSH Cordis plugin — sidebar workspace browser (sessions/files) + multi-tab file preview + composer file-reference chips",
   "type": "module",
   "main": "./index.js",
+  "scripts": {
+    "test": "node test/path-guard.test.mjs && node test/rpc-guard.integration.test.mjs"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./lib/client.js",
