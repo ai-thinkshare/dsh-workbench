@@ -1,5 +1,5 @@
 {
-  "name": "@ai-thinkshare/dsh-workbench",
+  "name": "@sjshare/dsh-workbench",
   "version": "0.1.0",
   "description": "DSH Cordis plugin — sidebar workspace browser (sessions/files) + multi-tab file preview + composer file-reference chips",
   "type": "module",
