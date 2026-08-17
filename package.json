@@ -4,8 +4,23 @@
   "description": "DSH Cordis plugin — sidebar workspace browser (sessions/files) + multi-tab file preview + composer file-reference chips",
   "type": "module",
   "main": "./index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ai-thinkshare/dsh-workbench.git"
+  },
+  "bugs": "https://github.com/ai-thinkshare/dsh-workbench/issues",
+  "homepage": "https://github.com/ai-thinkshare/dsh-workbench#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "index.js",
+    "lib/",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "test": "node test/path-guard.test.mjs && node test/rpc-guard.integration.test.mjs"
+    "test": "node test/path-guard.test.mjs && node test/rpc-guard.integration.test.mjs",
+    "prepublishOnly": "npm test"
   },
   "exports": {
     ".": "./index.js",

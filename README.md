@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）侧栏工作台插件：把原生侧栏升级为一个完整的工作台——工作区/会话/文件浏览、会话置顶、运行状态指示、多标签文件预览、`@` 文件引用，以及终端式的输入历史 ↑/↓ 召回。
 
-![侧栏 · 会话](docs/images/sidebar-sessions.png)
+![侧栏 · 会话](https://github.com/ai-thinkshare/dsh-workbench/raw/main/docs/images/sidebar-sessions.png)
 
 ## 功能特性
 
@@ -15,7 +15,7 @@ DeepSeek Harness（DSH）侧栏工作台插件：把原生侧栏升级为一个�
 - **文件页**：目录树浏览（懒加载展开）+ 变更文件——后者直接镜像原生会话"产物"投影（diff/edit 卡片 + 成功的工具调用才计入），与聊天区的产物 chips 完全同源
 - 字号体系对齐原生侧栏（标题 14px / 元信息 12px），无违和感
 
-![侧栏 · 文件](docs/images/sidebar-files.png)
+![侧栏 · 文件](https://github.com/ai-thinkshare/dsh-workbench/raw/main/docs/images/sidebar-files.png)
 
 ### 📌 会话置顶
 
@@ -43,7 +43,7 @@ DeepSeek Harness（DSH）侧栏工作台插件：把原生侧栏升级为一个�
 - 代码视图选中行后可一键引用到对话（如 `README.md:12-18`）
 - 超大文件渲染上限与超时降级，不会卡死页面
 
-![文件预览](docs/images/preview-panel.png)
+![文件预览](https://github.com/ai-thinkshare/dsh-workbench/raw/main/docs/images/preview-panel.png)
 
 ### 💬 composer 增强
 
@@ -56,7 +56,10 @@ DeepSeek Harness（DSH）侧栏工作台插件：把原生侧栏升级为一个�
 前置要求：已安装 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) CLI（`dsh`）。
 
 ```bash
-# 1. 安装到 web profile（GitHub 直装）
+# 1. 安装到 web profile（npm 安装，推荐）
+dsh plugin --profile web add @ai-thinkshare/dsh-workbench
+
+# 或 GitHub 直装
 dsh plugin --profile web add github:ai-thinkshare/dsh-workbench
 
 # 本地开发安装（link 到源码目录）
